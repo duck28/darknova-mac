@@ -33,15 +33,21 @@ public struct DiffViewerView: View {
 
                         Button(compact ? "Diff" : "Diff") { Task { await state.openDiff(target) } }.controlSize(.small)
                         Button { Task { await state.openBlame(target.filePath, rev: target.sha) } } label: {
-                            Label("Blame", systemImage: "doc.text.magnifyingglass")
-                                .labelStyle(compact ? .iconOnly : .titleOnly)
+                            if compact {
+                                Label("Blame", systemImage: "doc.text.magnifyingglass").labelStyle(.iconOnly)
+                            } else {
+                                Label("Blame", systemImage: "doc.text.magnifyingglass").labelStyle(.titleOnly)
+                            }
                         }
                         .controlSize(.small)
                         .help("Blame")
 
                         Button { Task { await state.openFileHistory(target.filePath) } } label: {
-                            Label("History", systemImage: "clock.arrow.circlepath")
-                                .labelStyle(compact ? .iconOnly : .titleOnly)
+                            if compact {
+                                Label("History", systemImage: "clock.arrow.circlepath").labelStyle(.iconOnly)
+                            } else {
+                                Label("History", systemImage: "clock.arrow.circlepath").labelStyle(.titleOnly)
+                            }
                         }
                         .controlSize(.small)
                         .help("File History")
@@ -50,8 +56,11 @@ public struct DiffViewerView: View {
                             Button(splitMode ? "Unified" : "Split") { splitMode.toggle() }.controlSize(.small)
                         }
                         Button { state.closeCenterOverlay() } label: {
-                            Label("Graph", systemImage: "xmark")
-                                .labelStyle(compact ? .iconOnly : .titleAndIcon)
+                            if compact {
+                                Label("Graph", systemImage: "xmark").labelStyle(.iconOnly)
+                            } else {
+                                Label("Graph", systemImage: "xmark").labelStyle(.titleAndIcon)
+                            }
                         }
                         .controlSize(.small)
                         .help("Return to Commit Graph")
