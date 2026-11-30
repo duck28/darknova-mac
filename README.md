@@ -1,6 +1,6 @@
 # OpenKraken for macOS (Swift / SwiftUI)
 
-Native macOS desktop Git client matching GitKraken's look, feel, and complete core + premium workflows—free and open source (MIT) with zero paywalls.
+Native macOS desktop Git client with a multi-colored commit graph, visual merge and rebase tools, and every feature included—free and open source (MIT), no paywalls.
 
 ## Requirements
 - macOS 14.0 (Sonoma) or later
@@ -27,7 +27,7 @@ make test
 ```
 
 ## Features
-- **Branching Kraken Icon & Multi-Theme UI**: GitKraken Dark, Midnight Neon, GitKraken Light, High Contrast.
+- **Branching Kraken Icon & Multi-Theme UI**: Dark, Midnight Neon, Light, High Contrast.
 - **Interactive Commit Graph**: Multi-lane Bezier SVG/Canvas graph, `// WIP` top node, stash nodes, GPG badges, inline Local/Remote/Synced/Tag/Stash pills, commit context menus.
 - **Staging & Diffs**: Unified & Split diffs, file/hunk/line staging, unstaging & discarding, Blame, and File History.
 - **Visual 3-Way Merge Conflict Editor**: Current vs Incoming conflict block toggles + live editable Output.

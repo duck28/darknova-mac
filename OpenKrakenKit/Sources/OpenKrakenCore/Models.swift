@@ -339,9 +339,9 @@ public enum ThemeName: String, Codable, CaseIterable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .dark: return "GitKraken Dark"
+        case .dark: return "Dark"
         case .midnight: return "Midnight Neon"
-        case .light: return "GitKraken Light"
+        case .light: return "Light"
         case .highContrast: return "High Contrast"
         }
     }

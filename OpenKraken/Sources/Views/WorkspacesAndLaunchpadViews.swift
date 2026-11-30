@@ -20,7 +20,7 @@ public struct NewTabView: View {
                         OpenKrakenLogoView(size: 48)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("OpenKraken").font(.system(size: 20, weight: .bold))
-                            Text("Free & Open-Source Git GUI — All Pro features unlocked locally with zero paywalls.")
+                            Text("Free & Open-Source Git GUI — every feature included, no paywalls.")
                                 .font(.system(size: 12)).foregroundStyle(t.textSecondary)
                         }
                     }
