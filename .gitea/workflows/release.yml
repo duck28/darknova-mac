@@ -70,21 +70,7 @@ jobs:
             "${API_BASE}/tags/${TAG}")"
 
           if [ "$HTTP_CODE" = "404" ]; then
-            PAYLOAD="$(python3 -c '
-import json, sys
-tag = sys.argv[1]
-print(json.dumps({
-    "tag_name": tag,
-    "name": f"OpenKraken for macOS {tag}",
-    "body": (
-        f"OpenKraken for macOS {tag} (Swift/SwiftUI, macOS 14+).\n\n"
-        "Open the `.dmg` and drag `OpenKraken.app` to Applications. "
-        "The app is not notarized yet: on first launch, open System Settings -> Privacy & Security and click Open Anyway."
-    ),
-    "draft": False,
-    "prerelease": False
-}))
-' "$TAG")"
+            PAYLOAD="$(python3 -c 'import json,sys; t=sys.argv[1]; print(json.dumps({"tag_name":t,"name":f"OpenKraken for macOS {t}","body":f"OpenKraken for macOS {t} (Swift/SwiftUI, macOS 14+).\n\nOpen the `.dmg` and drag `OpenKraken.app` to Applications. The app is not notarized yet: on first launch, open System Settings -> Privacy & Security and click Open Anyway.","draft":False,"prerelease":False}))' "$TAG")"
             curl --fail-with-body -sS -X POST \
               -H "Authorization: token ${GITEA_TOKEN}" \
               -H "Content-Type: application/json" \
@@ -95,19 +81,12 @@ print(json.dumps({
             exit 1
           fi
 
-          RELEASE_ID="$(python3 -c 'import json, sys; print(json.load(sys.stdin)["id"])' < "$RESP_FILE")"
+          RELEASE_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])' < "$RESP_FILE")"
           ASSETS_JSON="$(curl --fail-with-body -sS -H "Authorization: token ${GITEA_TOKEN}" "${API_BASE}/${RELEASE_ID}/assets")"
 
           for FILE in release-assets/*; do
             NAME="$(basename "$FILE")"
-            EXISTING_ID="$(python3 -c '
-import json, sys
-target = sys.argv[1]
-for item in json.load(sys.stdin):
-    if item.get("name") == target:
-        print(item["id"])
-        break
-' "$NAME" <<< "$ASSETS_JSON")"
+            EXISTING_ID="$(python3 -c 'import json,sys; t=sys.argv[1]; print(next((str(i["id"]) for i in json.load(sys.stdin) if i.get("name")==t),""))' "$NAME" <<< "$ASSETS_JSON")"
             if [ -n "$EXISTING_ID" ]; then
               curl --fail-with-body -sS -X DELETE \
                 -H "Authorization: token ${GITEA_TOKEN}" \
