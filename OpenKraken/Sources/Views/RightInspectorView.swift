@@ -25,29 +25,32 @@ public struct RightInspectorView: View {
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .overlay(alignment: .bottom) { Rectangle().fill(t.borderSubtle).frame(height: 1) }
 
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text(commit.shortSha).font(.system(size: 11, design: .monospaced))
-                            .padding(.horizontal, 6).padding(.vertical, 2).background(t.bgElevated).clipShape(RoundedRectangle(cornerRadius: 4))
-                        Spacer()
-                        Button("Copy SHA") {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(commit.sha, forType: .string)
-                            state.toast("info", "Copied SHA")
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(commit.shortSha).font(.system(size: 11, design: .monospaced))
+                                .padding(.horizontal, 6).padding(.vertical, 2).background(t.bgElevated).clipShape(RoundedRectangle(cornerRadius: 4))
+                            Spacer()
+                            Button("Copy SHA") {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(commit.sha, forType: .string)
+                                state.toast("info", "Copied SHA")
+                            }
+                            .font(.system(size: 11)).foregroundStyle(t.textSecondary).buttonStyle(.plain)
                         }
-                        .font(.system(size: 11)).foregroundStyle(t.textSecondary).buttonStyle(.plain)
+                        Text(commit.subject).font(.system(size: 13, weight: .semibold)).textSelection(.enabled)
+                        if !commit.body.isEmpty {
+                            Text(commit.body).font(.system(size: 11.5)).foregroundStyle(t.textSecondary).textSelection(.enabled)
+                        }
+                        Text("\(commit.authorName) <\(commit.authorEmail)>").font(.system(size: 11)).foregroundStyle(t.textMuted)
+                        if commit.gpgStatus == "G" {
+                            Label("Verified signature (\(commit.gpgSigner))", systemImage: "checkmark.shield.fill")
+                                .font(.system(size: 11)).foregroundStyle(t.accentGreen)
+                        }
                     }
-                    Text(commit.subject).font(.system(size: 13, weight: .semibold))
-                    if !commit.body.isEmpty {
-                        Text(commit.body).font(.system(size: 11.5)).foregroundStyle(t.textSecondary)
-                    }
-                    Text("\(commit.authorName) <\(commit.authorEmail)>").font(.system(size: 11)).foregroundStyle(t.textMuted)
-                    if commit.gpgStatus == "G" {
-                        Label("Verified signature (\(commit.gpgSigner))", systemImage: "checkmark.shield.fill")
-                            .font(.system(size: 11)).foregroundStyle(t.accentGreen)
-                    }
+                    .padding(12)
                 }
-                .padding(12)
+                .frame(maxHeight: 170)
                 .overlay(alignment: .bottom) { Rectangle().fill(t.borderSubtle).frame(height: 1) }
 
                 HStack {
@@ -62,7 +65,7 @@ public struct RightInspectorView: View {
                         ForEach(state.selectedCommitFiles) { f in
                             HStack(spacing: 6) {
                                 Text(f.status).font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundStyle(t.accentTeal)
-                                Text(f.path).font(.system(size: 12)).lineLimit(1)
+                                Text(f.path).font(.system(size: 12)).lineLimit(1).truncationMode(.middle)
                                 Spacer()
                                 Text("+\(f.additions)").font(.system(size: 10, design: .monospaced)).foregroundStyle(t.accentGreen)
                                 Text("-\(f.deletions)").font(.system(size: 10, design: .monospaced)).foregroundStyle(t.accentRed)
@@ -81,6 +84,7 @@ public struct RightInspectorView: View {
                         }
                     }
                 }
+                .frame(maxHeight: .infinity)
             }
             .background(t.bgInspector)
             .overlay(alignment: .leading) { Rectangle().fill(t.borderSubtle).frame(width: 1) }
@@ -170,31 +174,40 @@ public struct RightInspectorView: View {
             .overlay(alignment: .bottom) { Rectangle().fill(t.borderSubtle).frame(height: 1) }
 
             ScrollView {
-                LazyVStack(spacing: 1) {
-                    ForEach(unstaged) { f in
-                        HStack(spacing: 6) {
-                            Text(f.statusLabel == "untracked" ? "?" : String(f.statusLabel.prefix(1)).uppercased())
-                                .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                .foregroundStyle(f.statusLabel == "deleted" ? t.accentRed : t.accentAmber)
-                            Text(f.path).font(.system(size: 12)).lineLimit(1)
-                            Spacer()
-                            Button {
-                                Task {
-                                    guard let repo = state.activeRepoPath else { return }
-                                    try? await GitService.stageFiles(repoPath: repo, paths: [f.path])
-                                    await state.refreshCore()
-                                }
-                            } label: { Image(systemName: "plus").foregroundStyle(t.accentGreen) }
-                            .buttonStyle(.plain)
-                        }
-                        .padding(.horizontal, 10).padding(.vertical, 4)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            Task { await state.openDiff(SelectedDiffTarget(filePath: f.path, mode: f.statusLabel == "untracked" ? "untracked" : "unstaged", sha: nil)) }
+                if unstaged.isEmpty {
+                    Text("No unstaged files")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(t.textMuted)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                } else {
+                    LazyVStack(spacing: 1) {
+                        ForEach(unstaged) { f in
+                            HStack(spacing: 6) {
+                                Text(f.statusLabel == "untracked" ? "?" : String(f.statusLabel.prefix(1)).uppercased())
+                                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                    .foregroundStyle(f.statusLabel == "deleted" ? t.accentRed : t.accentAmber)
+                                Text(f.path).font(.system(size: 12)).lineLimit(1).truncationMode(.middle)
+                                Spacer()
+                                Button {
+                                    Task {
+                                        guard let repo = state.activeRepoPath else { return }
+                                        try? await GitService.stageFiles(repoPath: repo, paths: [f.path])
+                                        await state.refreshCore()
+                                    }
+                                } label: { Image(systemName: "plus").foregroundStyle(t.accentGreen) }
+                                .buttonStyle(.plain)
+                            }
+                            .padding(.horizontal, 10).padding(.vertical, 4)
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                Task { await state.openDiff(SelectedDiffTarget(filePath: f.path, mode: f.statusLabel == "untracked" ? "untracked" : "unstaged", sha: nil)) }
+                            }
                         }
                     }
                 }
             }
+            .frame(minHeight: 72, maxHeight: .infinity)
 
             // Staged
             HStack {
@@ -216,30 +229,39 @@ public struct RightInspectorView: View {
             .overlay(alignment: .bottom) { Rectangle().fill(t.borderSubtle).frame(height: 1) }
 
             ScrollView {
-                LazyVStack(spacing: 1) {
-                    ForEach(staged) { f in
-                        HStack(spacing: 6) {
-                            Text(String(f.statusLabel.prefix(1)).uppercased())
-                                .font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundStyle(t.accentGreen)
-                            Text(f.path).font(.system(size: 12)).lineLimit(1)
-                            Spacer()
-                            Button {
-                                Task {
-                                    guard let repo = state.activeRepoPath else { return }
-                                    try? await GitService.unstageFiles(repoPath: repo, paths: [f.path])
-                                    await state.refreshCore()
-                                }
-                            } label: { Image(systemName: "minus").foregroundStyle(t.accentAmber) }
-                            .buttonStyle(.plain)
-                        }
-                        .padding(.horizontal, 10).padding(.vertical, 4)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            Task { await state.openDiff(SelectedDiffTarget(filePath: f.path, mode: "staged", sha: nil)) }
+                if staged.isEmpty {
+                    Text("No staged files")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(t.textMuted)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                } else {
+                    LazyVStack(spacing: 1) {
+                        ForEach(staged) { f in
+                            HStack(spacing: 6) {
+                                Text(String(f.statusLabel.prefix(1)).uppercased())
+                                    .font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundStyle(t.accentGreen)
+                                Text(f.path).font(.system(size: 12)).lineLimit(1).truncationMode(.middle)
+                                Spacer()
+                                Button {
+                                    Task {
+                                        guard let repo = state.activeRepoPath else { return }
+                                        try? await GitService.unstageFiles(repoPath: repo, paths: [f.path])
+                                        await state.refreshCore()
+                                    }
+                                } label: { Image(systemName: "minus").foregroundStyle(t.accentAmber) }
+                                .buttonStyle(.plain)
+                            }
+                            .padding(.horizontal, 10).padding(.vertical, 4)
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                Task { await state.openDiff(SelectedDiffTarget(filePath: f.path, mode: "staged", sha: nil)) }
+                            }
                         }
                     }
                 }
             }
+            .frame(minHeight: 72, maxHeight: .infinity)
 
             // Commit Composer
             VStack(alignment: .leading, spacing: 8) {
@@ -325,6 +347,7 @@ public struct RightInspectorView: View {
                 }
                 .disabled(committing || (staged.isEmpty && !amend) || summary.trimmingCharacters(in: .whitespaces).isEmpty)
                 .buttonStyle(.plain)
+                .keyboardShortcut(.return, modifiers: .command)
             }
             .padding(10)
             .background(t.bgChrome)

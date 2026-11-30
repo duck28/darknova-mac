@@ -57,6 +57,9 @@ public final class AppState {
     public var activeRepoPath: String?
 
     public var terminalOpen = false
+    public var leftSidebarVisible = true
+    public var rightInspectorVisible = true
+    public var terminalHeight: CGFloat = 220
     public var settingsOpen = false
     public var settingsTab: String = "profiles"
     public var commandPaletteOpen = false

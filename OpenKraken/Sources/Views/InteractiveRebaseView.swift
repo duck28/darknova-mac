@@ -20,12 +20,13 @@ public struct InteractiveRebaseView: View {
 
         return AnyView(
             VStack(spacing: 0) {
-                HStack {
+                HStack(spacing: 8) {
                     Text("INTERACTIVE REBASE").font(.system(size: 10.5, weight: .bold))
                         .padding(.horizontal, 7).padding(.vertical, 3)
                         .background(t.accentTeal).foregroundStyle(.black).clipShape(RoundedRectangle(cornerRadius: 4))
+                        .fixedSize()
                     Text("Rebasing \(rows.count) commit(s) onto \(String(onto.prefix(7)))")
-                        .font(.system(size: 12)).foregroundStyle(t.textSecondary)
+                        .font(.system(size: 12)).foregroundStyle(t.textSecondary).lineLimit(1).truncationMode(.tail)
                     Spacer()
                     Button("Cancel") { state.closeCenterOverlay() }.controlSize(.small)
                     Button(running ? "Rebasing..." : "Start Rebase") {
@@ -63,19 +64,20 @@ public struct InteractiveRebaseView: View {
                                             Text(act.rawValue.uppercased()).tag(act)
                                         }
                                     }
-                                    .frame(width: 110)
+                                    .frame(width: 96)
 
                                     Text(row.item.shortSha)
                                         .font(.system(size: 11, design: .monospaced))
                                         .padding(.horizontal, 6).padding(.vertical, 2)
                                         .background(t.accentTeal.opacity(0.16)).foregroundStyle(t.accentTeal).clipShape(RoundedRectangle(cornerRadius: 4))
+                                        .fixedSize()
 
                                     Text(row.item.subject)
                                         .font(.system(size: 12, weight: .medium))
                                         .strikethrough(row.action == .drop)
                                         .lineLimit(1)
-
-                                    Spacer()
+                                        .truncationMode(.tail)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
 
                                     Button { move(idx, idx - 1) } label: { Image(systemName: "arrow.up") }.disabled(idx == 0)
                                     Button { move(idx, idx + 1) } label: { Image(systemName: "arrow.down") }.disabled(idx == rows.count - 1)

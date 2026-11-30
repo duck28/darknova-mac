@@ -33,7 +33,7 @@ public struct NewTabView: View {
                     .buttonStyle(.bordered)
                 }
 
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 185, maximum: 260), spacing: 12)], spacing: 12) {
                     actionCard(title: "Open a Repo", subtitle: "Browse for an existing local Git repository folder.", icon: "folder.badge.plus", color: t.accentTeal) {
                         if let dir = AppState.pickDirectory(title: "Open Local Git Repository") {
                             Task { await state.openRepoTab(dir) }
@@ -118,13 +118,13 @@ public struct NewTabView: View {
                             .frame(maxWidth: .infinity).padding(22)
                             .background(t.bgSidebar).clipShape(RoundedRectangle(cornerRadius: 8))
                     } else {
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 10)], spacing: 10) {
                             ForEach(state.config.recentRepos, id: \.self) { repo in
                                 HStack(spacing: 10) {
                                     Image(systemName: "folder.fill").foregroundStyle(t.accentTeal)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(URL(fileURLWithPath: repo).lastPathComponent).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                                        Text(repo).font(.system(size: 10, design: .monospaced)).foregroundStyle(t.textMuted).lineLimit(1)
+                                        Text(repo).font(.system(size: 10, design: .monospaced)).foregroundStyle(t.textMuted).lineLimit(1).truncationMode(.middle)
                                     }
                                     Spacer()
                                 }
@@ -237,55 +237,33 @@ public struct WorkspacesView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 if let ws = selectedWs {
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(ws.name).font(.system(size: 17, weight: .bold))
-                            Text("\(ws.repoPaths.count) repositories in workspace").font(.system(size: 12)).foregroundStyle(t.textSecondary)
-                        }
-                        Spacer()
-                        Button("Add Repo") {
-                            if let dir = AppState.pickDirectory(title: "Add Repository to Workspace") {
-                                Task {
-                                    if let root = try? await GitRunner.findRepoRoot(path: dir) {
-                                        var next = state.config
-                                        if let idx = next.workspaces.firstIndex(where: { $0.id == ws.id }), !next.workspaces[idx].repoPaths.contains(root) {
-                                            next.workspaces[idx].repoPaths.append(root)
-                                            state.saveConfig(next)
-                                        }
-                                    }
-                                }
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(ws.name).font(.system(size: 17, weight: .bold)).lineLimit(1)
+                                Text("\(ws.repoPaths.count) repositories in workspace").font(.system(size: 12)).foregroundStyle(t.textSecondary)
                             }
+                            Spacer()
+                            workspaceActionButtons(ws)
                         }
-                        Button("Fetch All") {
-                            Task {
-                                loading = true
-                                for p in ws.repoPaths { _ = try? await GitService.fetchAll(repoPath: p, profile: state.activeProfile) }
-                                await reloadSummaries(ws)
-                                state.toast("success", "Fetched workspace repositories")
-                            }
-                        }
-                        Button("Pull All") {
-                            Task {
-                                loading = true
-                                for p in ws.repoPaths { _ = try? await GitService.pullRepo(repoPath: p, profile: state.activeProfile) }
-                                await reloadSummaries(ws)
-                                state.toast("success", "Pulled workspace repositories")
-                            }
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(ws.name).font(.system(size: 17, weight: .bold)).lineLimit(1)
+                            workspaceActionButtons(ws)
                         }
                     }
 
                     List(summaries) { s in
-                        HStack {
+                        HStack(spacing: 8) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(s.name).font(.system(size: 12.5, weight: .semibold))
-                                Text(s.path).font(.system(size: 10.5, design: .monospaced)).foregroundStyle(t.textMuted)
+                                Text(s.name).font(.system(size: 12.5, weight: .semibold)).lineLimit(1)
+                                Text(s.path).font(.system(size: 10.5, design: .monospaced)).foregroundStyle(t.textMuted).lineLimit(1).truncationMode(.middle)
                             }
                             Spacer()
-                            Text(s.branch ?? "detached").font(.system(size: 11)).padding(.horizontal, 6).padding(.vertical, 2).background(t.bgElevated).clipShape(RoundedRectangle(cornerRadius: 4))
+                            Text(s.branch ?? "detached").font(.system(size: 11)).lineLimit(1).padding(.horizontal, 6).padding(.vertical, 2).background(t.bgElevated).clipShape(RoundedRectangle(cornerRadius: 4))
                             Text(s.dirtyCount > 0 ? "\(s.dirtyCount) dirty" : "Clean")
                                 .font(.system(size: 11)).foregroundStyle(s.dirtyCount > 0 ? t.accentAmber : t.accentGreen)
-                                .frame(width: 72, alignment: .trailing)
-                            Text("↑\(s.ahead) ↓\(s.behind)").font(.system(size: 11, design: .monospaced)).frame(width: 60)
+                                .frame(width: 68, alignment: .trailing)
+                            Text("↑\(s.ahead) ↓\(s.behind)").font(.system(size: 11, design: .monospaced)).frame(width: 56)
                             Button("Open Tab") { Task { await state.openRepoTab(s.path) } }.controlSize(.small)
                         }
                     }
@@ -300,6 +278,41 @@ public struct WorkspacesView: View {
             .background(t.bgCanvas)
             .task(id: "\(selectedWs?.id ?? "")-\(selectedWs?.repoPaths.count ?? 0)") {
                 await reloadSummaries(selectedWs)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func workspaceActionButtons(_ ws: WorkspaceConfig) -> some View {
+        HStack(spacing: 8) {
+            Button("Add Repo") {
+                if let dir = AppState.pickDirectory(title: "Add Repository to Workspace") {
+                    Task {
+                        if let root = try? await GitRunner.findRepoRoot(path: dir) {
+                            var next = state.config
+                            if let idx = next.workspaces.firstIndex(where: { $0.id == ws.id }), !next.workspaces[idx].repoPaths.contains(root) {
+                                next.workspaces[idx].repoPaths.append(root)
+                                state.saveConfig(next)
+                            }
+                        }
+                    }
+                }
+            }
+            Button("Fetch All") {
+                Task {
+                    loading = true
+                    for p in ws.repoPaths { _ = try? await GitService.fetchAll(repoPath: p, profile: state.activeProfile) }
+                    await reloadSummaries(ws)
+                    state.toast("success", "Fetched workspace repositories")
+                }
+            }
+            Button("Pull All") {
+                Task {
+                    loading = true
+                    for p in ws.repoPaths { _ = try? await GitService.pullRepo(repoPath: p, profile: state.activeProfile) }
+                    await reloadSummaries(ws)
+                    state.toast("success", "Pulled workspace repositories")
+                }
             }
         }
     }
@@ -370,8 +383,8 @@ public struct OpenWorkspaceSheet: View {
                 HStack {
                     Image(systemName: isSel ? "checkmark.square.fill" : "square").foregroundStyle(isSel ? t.accentTeal : t.textMuted)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(repo.name).font(.system(size: 12.5, weight: .semibold))
-                        Text(repo.relativePath).font(.system(size: 10.5, design: .monospaced)).foregroundStyle(t.textMuted)
+                        Text(repo.name).font(.system(size: 12.5, weight: .semibold)).lineLimit(1)
+                        Text(repo.relativePath).font(.system(size: 10.5, design: .monospaced)).foregroundStyle(t.textMuted).lineLimit(1).truncationMode(.middle)
                     }
                     Spacer()
                     if repo.dirtyCount > 0 {
@@ -406,7 +419,7 @@ public struct OpenWorkspaceSheet: View {
             }
         }
         .padding(18)
-        .frame(width: 660, height: 520)
+        .frame(minWidth: 520, idealWidth: 680, maxWidth: 860, minHeight: 420, idealHeight: 540, maxHeight: 720)
     }
 
     private func runScan() async {
@@ -426,83 +439,135 @@ public struct LaunchpadView: View {
     @Environment(AppState.self) private var state
     @State private var data: LaunchpadData?
     @State private var loading = false
+    @State private var filterText = ""
 
     public init() {}
 
     public var body: some View {
         let t = state.theme
         let paths = Array(Set(state.config.openTabs + state.config.recentRepos.prefix(8) + state.config.workspaces.flatMap(\.repoPaths)))
+        let q = filterText.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack {
-                    Label("Launchpad", systemImage: "paperplane.fill").font(.system(size: 18, weight: .bold))
-                    Spacer()
-                    Button(loading ? "Refreshing..." : "Refresh") {
-                        Task { await load(paths: paths) }
+        GeometryReader { geo in
+            let sideBySide = geo.size.width >= 760
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) {
+                            Label("Launchpad", systemImage: "paperplane.fill").font(.system(size: 18, weight: .bold))
+                            Spacer()
+                            TextField("Filter PRs, issues, repos...", text: $filterText)
+                                .textFieldStyle(.roundedBorder)
+                                .frame(width: 220)
+                            Button(loading ? "Refreshing..." : "Refresh") {
+                                Task { await load(paths: paths) }
+                            }
+                            .disabled(loading)
+                        }
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Label("Launchpad", systemImage: "paperplane.fill").font(.system(size: 18, weight: .bold))
+                                Spacer()
+                                Button(loading ? "Refreshing..." : "Refresh") {
+                                    Task { await load(paths: paths) }
+                                }
+                                .disabled(loading)
+                            }
+                            TextField("Filter PRs, issues, repos...", text: $filterText)
+                                .textFieldStyle(.roundedBorder)
+                        }
                     }
-                    .disabled(loading)
-                }
 
-                if let d = data {
-                    GroupBox("Work In Progress (\(d.wipRepos.count))") {
-                        if d.wipRepos.isEmpty {
-                            Text("All tracked repositories are clean.").font(.system(size: 12)).foregroundStyle(t.textMuted).padding(6)
+                    if let d = data {
+                        let wip = d.wipRepos.filter { q.isEmpty || $0.name.localizedCaseInsensitiveContains(q) }
+                        let prs = d.pullRequests.filter { q.isEmpty || $0.title.localizedCaseInsensitiveContains(q) || $0.repoName.localizedCaseInsensitiveContains(q) }
+                        let issues = d.issues.filter { q.isEmpty || $0.title.localizedCaseInsensitiveContains(q) || $0.repoName.localizedCaseInsensitiveContains(q) }
+
+                        GroupBox("Work In Progress (\(wip.count))") {
+                            if wip.isEmpty {
+                                Text("All tracked repositories are clean.").font(.system(size: 12)).foregroundStyle(t.textMuted).padding(6)
+                            } else {
+                                ForEach(wip) { w in
+                                    HStack {
+                                        Text(w.name).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                                        Text(w.branch ?? "detached").font(.system(size: 11)).foregroundStyle(t.textSecondary).lineLimit(1)
+                                        Spacer()
+                                        if w.dirtyCount > 0 { Text("\(w.dirtyCount) dirty").foregroundStyle(t.accentAmber) }
+                                        Button("Open") { Task { await state.openRepoTab(w.path) } }.controlSize(.small)
+                                    }
+                                    .padding(.vertical, 3)
+                                }
+                            }
+                        }
+
+                        if sideBySide {
+                            HStack(alignment: .top, spacing: 14) {
+                                prBox(prs: prs, theme: t)
+                                issuesBox(issues: issues, theme: t)
+                            }
                         } else {
-                            ForEach(d.wipRepos) { w in
-                                HStack {
-                                    Text(w.name).font(.system(size: 12, weight: .semibold))
-                                    Text(w.branch ?? "detached").font(.system(size: 11)).foregroundStyle(t.textSecondary)
-                                    Spacer()
-                                    if w.dirtyCount > 0 { Text("\(w.dirtyCount) dirty").foregroundStyle(t.accentAmber) }
-                                    Button("Open") { Task { await state.openRepoTab(w.path) } }.controlSize(.small)
-                                }
-                                .padding(.vertical, 3)
-                            }
-                        }
-                    }
-
-                    HStack(alignment: .top, spacing: 14) {
-                        GroupBox("Open Pull Requests (\(d.pullRequests.count))") {
-                            ForEach(d.pullRequests) { pr in
-                                HStack {
-                                    VStack(alignment: .leading) {
-                                        Text("#\(pr.number) \(pr.title)").font(.system(size: 12, weight: .semibold))
-                                        Text("\(pr.repoName) · \(pr.sourceBranch) → \(pr.targetBranch)").font(.system(size: 11)).foregroundStyle(t.textMuted)
-                                    }
-                                    Spacer()
-                                    Button("Checkout") {
-                                        Task {
-                                            _ = try? await ForgeService.checkoutPullRequest(repoPath: pr.repoPath, prNumber: pr.number, sourceBranch: pr.sourceBranch)
-                                            await state.openRepoTab(pr.repoPath)
-                                        }
-                                    }.controlSize(.small)
-                                }
-                                .padding(.vertical, 4)
-                            }
-                        }
-                        GroupBox("Open Issues (\(d.issues.count))") {
-                            ForEach(d.issues) { iss in
-                                HStack {
-                                    VStack(alignment: .leading) {
-                                        Text("#\(iss.number) \(iss.title)").font(.system(size: 12, weight: .semibold))
-                                        Text("\(iss.repoName) · \(iss.author)").font(.system(size: 11)).foregroundStyle(t.textMuted)
-                                    }
-                                    Spacer()
-                                    if let url = URL(string: iss.url) {
-                                        Button("Open") { NSWorkspace.shared.open(url) }.controlSize(.small)
-                                    }
-                                }
-                                .padding(.vertical, 4)
+                            VStack(alignment: .leading, spacing: 14) {
+                                prBox(prs: prs, theme: t)
+                                issuesBox(issues: issues, theme: t)
                             }
                         }
                     }
                 }
+                .padding(24)
             }
-            .padding(24)
         }
         .background(t.bgCanvas)
         .task { await load(paths: paths) }
+    }
+
+    @ViewBuilder
+    private func prBox(prs: [ForgePullRequest], theme t: KrakenTheme) -> some View {
+        GroupBox("Open Pull Requests (\(prs.count))") {
+            if prs.isEmpty {
+                Text("No open pull requests.").font(.system(size: 12)).foregroundStyle(t.textMuted).frame(maxWidth: .infinity, alignment: .leading).padding(6)
+            } else {
+                ForEach(prs) { pr in
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text("#\(pr.number) \(pr.title)").font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                            Text("\(pr.repoName) · \(pr.sourceBranch) → \(pr.targetBranch)").font(.system(size: 11)).foregroundStyle(t.textMuted).lineLimit(1)
+                        }
+                        Spacer()
+                        Button("Checkout") {
+                            Task {
+                                _ = try? await ForgeService.checkoutPullRequest(repoPath: pr.repoPath, prNumber: pr.number, sourceBranch: pr.sourceBranch)
+                                await state.openRepoTab(pr.repoPath)
+                            }
+                        }.controlSize(.small)
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func issuesBox(issues: [ForgeIssue], theme t: KrakenTheme) -> some View {
+        GroupBox("Open Issues (\(issues.count))") {
+            if issues.isEmpty {
+                Text("No open issues.").font(.system(size: 12)).foregroundStyle(t.textMuted).frame(maxWidth: .infinity, alignment: .leading).padding(6)
+            } else {
+                ForEach(issues) { iss in
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text("#\(iss.number) \(iss.title)").font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                            Text("\(iss.repoName) · \(iss.author)").font(.system(size: 11)).foregroundStyle(t.textMuted).lineLimit(1)
+                        }
+                        Spacer()
+                        if let url = URL(string: iss.url) {
+                            Button("Open") { NSWorkspace.shared.open(url) }.controlSize(.small)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+        }
     }
 
     private func load(paths: [String]) async {

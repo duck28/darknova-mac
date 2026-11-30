@@ -20,32 +20,36 @@ public struct TerminalDrawerView: View {
 
         VStack(spacing: 0) {
             HStack(spacing: 6) {
-                ForEach(sessions) { s in
-                    let isSel = s.id == (activeId ?? sessions.first?.id)
+                ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        Image(systemName: "terminal").font(.system(size: 11))
-                        Text(s.title).font(.system(size: 11.5))
-                        if sessions.count > 1 {
-                            Button {
-                                sessions.removeAll { $0.id == s.id }
-                                activeId = sessions.first?.id
-                            } label: { Image(systemName: "xmark").font(.system(size: 9)) }
-                            .buttonStyle(.plain)
+                        ForEach(sessions) { s in
+                            let isSel = s.id == (activeId ?? sessions.first?.id)
+                            HStack(spacing: 6) {
+                                Image(systemName: "terminal").font(.system(size: 11))
+                                Text(s.title).font(.system(size: 11.5)).lineLimit(1)
+                                if sessions.count > 1 {
+                                    Button {
+                                        sessions.removeAll { $0.id == s.id }
+                                        activeId = sessions.first?.id
+                                    } label: { Image(systemName: "xmark").font(.system(size: 9)) }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.horizontal, 8).padding(.vertical, 4)
+                            .background(isSel ? t.bgElevated : .clear)
+                            .foregroundStyle(isSel ? t.accentTeal : t.textSecondary)
+                            .clipShape(RoundedRectangle(cornerRadius: 4))
+                            .onTapGesture { activeId = s.id }
                         }
+                        Button {
+                            let item = ShellTabSession(title: "Shell \(sessions.count + 1)")
+                            sessions.append(item)
+                            activeId = item.id
+                        } label: { Image(systemName: "plus").font(.system(size: 11)) }
+                        .buttonStyle(.plain)
                     }
-                    .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(isSel ? t.bgElevated : .clear)
-                    .foregroundStyle(isSel ? t.accentTeal : t.textSecondary)
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
-                    .onTapGesture { activeId = s.id }
                 }
-                Button {
-                    let item = ShellTabSession(title: "Shell \(sessions.count + 1)")
-                    sessions.append(item)
-                    activeId = item.id
-                } label: { Image(systemName: "plus").font(.system(size: 11)) }
-                .buttonStyle(.plain)
-                Spacer()
+                Spacer(minLength: 4)
                 Button { state.terminalOpen = false } label: { Image(systemName: "xmark").font(.system(size: 12)) }
                     .buttonStyle(.plain)
             }
@@ -55,15 +59,25 @@ public struct TerminalDrawerView: View {
             .overlay(alignment: .bottom) { Rectangle().fill(t.borderSubtle).frame(height: 1) }
 
             if sessions.indices.contains(currentIdx) {
-                ScrollView {
-                    Text(sessions[currentIdx].output.isEmpty ? "Ready in \(state.activeRepoPath ?? NSHomeDirectory())\n" : sessions[currentIdx].output)
-                        .font(.system(size: 12, design: .monospaced))
-                        .foregroundStyle(t.textPrimary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(10)
-                        .textSelection(.enabled)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(sessions[currentIdx].output.isEmpty ? "Ready in \(state.activeRepoPath ?? NSHomeDirectory())\n" : sessions[currentIdx].output)
+                                .font(.system(size: 12, design: .monospaced))
+                                .foregroundStyle(t.textPrimary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(10)
+                                .textSelection(.enabled)
+                            Color.clear.frame(height: 1).id("terminal-bottom")
+                        }
+                    }
+                    .background(t.bgInput)
+                    .onChange(of: sessions[currentIdx].output) { _, _ in
+                        withAnimation(.easeOut(duration: 0.1)) {
+                            proxy.scrollTo("terminal-bottom", anchor: .bottom)
+                        }
+                    }
                 }
-                .background(t.bgInput)
 
                 HStack(spacing: 8) {
                     Text("$").font(.system(size: 12, weight: .bold, design: .monospaced)).foregroundStyle(t.accentTeal)

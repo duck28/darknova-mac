@@ -30,7 +30,7 @@ public struct SettingsSheet: View {
             }
             .padding(16)
         }
-        .frame(width: 760, height: 560)
+        .frame(minWidth: 560, idealWidth: 760, maxWidth: 920, minHeight: 440, idealHeight: 580, maxHeight: 760)
         .onAppear { selectedTab = state.settingsTab }
     }
 
@@ -61,20 +61,22 @@ public struct SettingsSheet: View {
                         .buttonStyle(.borderedProminent).tint(t.accentTeal)
                     }
 
-                    HStack {
-                        ForEach(state.config.profiles) { p in
-                            Button {
-                                var next = state.config
-                                next.activeProfileId = p.id
-                                state.saveConfig(next)
-                            } label: {
-                                HStack(spacing: 6) {
-                                    ProfileAvatarView(profile: p, size: 16)
-                                    Text(p.name)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack {
+                            ForEach(state.config.profiles) { p in
+                                Button {
+                                    var next = state.config
+                                    next.activeProfileId = p.id
+                                    state.saveConfig(next)
+                                } label: {
+                                    HStack(spacing: 6) {
+                                        ProfileAvatarView(profile: p, size: 16)
+                                        Text(p.name)
+                                    }
                                 }
+                                .buttonStyle(.bordered)
+                                .tint(p.id == active.id ? t.accentTeal : .gray)
                             }
-                            .buttonStyle(.bordered)
-                            .tint(p.id == active.id ? t.accentTeal : .gray)
                         }
                     }
 
@@ -112,7 +114,7 @@ public struct SettingsSheet: View {
                         }
 
                         if active.avatarType == .creature {
-                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 8)], spacing: 8) {
                                 ForEach(seaCreaturesList) { creature in
                                     let isSel = active.avatarCreature == creature.id
                                     VStack(spacing: 4) {
@@ -332,7 +334,7 @@ public struct PatchSheet: View {
                 }
             }
         }
-        .padding(16).frame(width: 680, height: 500)
+        .padding(16).frame(minWidth: 520, idealWidth: 680, maxWidth: 880, minHeight: 400, idealHeight: 500, maxHeight: 720)
         .onAppear { tab = state.patchInitialMode }
     }
 }
@@ -373,7 +375,7 @@ public struct CommandPaletteSheet: View {
                 }
             }
         }
-        .padding(14).frame(width: 520, height: 380)
+        .padding(14).frame(minWidth: 420, idealWidth: 520, maxWidth: 680, minHeight: 300, idealHeight: 380, maxHeight: 560)
     }
 }
 
@@ -424,10 +426,14 @@ public struct ActionDialogSheet: View {
             HStack {
                 Spacer()
                 Button("Cancel") { state.actionSheet = nil }
-                Button("Confirm") { submit() }.buttonStyle(.borderedProminent).tint(state.theme.accentTeal)
+                    .keyboardShortcut(.cancelAction)
+                Button("Confirm") { submit() }
+                    .buttonStyle(.borderedProminent)
+                    .tint(state.theme.accentTeal)
+                    .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(18).frame(width: 420)
+        .padding(18).frame(minWidth: 360, idealWidth: 420, maxWidth: 520)
     }
 
     private var title: String {
