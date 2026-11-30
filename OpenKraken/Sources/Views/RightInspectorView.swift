@@ -18,9 +18,11 @@ public struct RightInspectorView: View {
             VStack(spacing: 0) {
                 HStack {
                     Text("COMMIT INSPECTOR").font(.system(size: 11, weight: .semibold)).foregroundStyle(t.textSecondary)
-                    Spacer()
+                        .lineLimit(1).truncationMode(.tail).layoutPriority(-1)
+                    Spacer(minLength: 4)
                     Button("Back to WIP") { state.selectWip() }
                         .font(.system(size: 11, weight: .medium)).foregroundStyle(t.accentTeal).buttonStyle(.plain)
+                        .fixedSize()
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .overlay(alignment: .bottom) { Rectangle().fill(t.borderSubtle).frame(height: 1) }
@@ -30,13 +32,14 @@ public struct RightInspectorView: View {
                         HStack {
                             Text(commit.shortSha).font(.system(size: 11, design: .monospaced))
                                 .padding(.horizontal, 6).padding(.vertical, 2).background(t.bgElevated).clipShape(RoundedRectangle(cornerRadius: 4))
-                            Spacer()
+                            Spacer(minLength: 4)
                             Button("Copy SHA") {
                                 NSPasteboard.general.clearContents()
                                 NSPasteboard.general.setString(commit.sha, forType: .string)
                                 state.toast("info", "Copied SHA")
                             }
                             .font(.system(size: 11)).foregroundStyle(t.textSecondary).buttonStyle(.plain)
+                            .fixedSize()
                         }
                         Text(commit.subject).font(.system(size: 13, weight: .semibold)).textSelection(.enabled)
                         if !commit.body.isEmpty {
@@ -56,7 +59,8 @@ public struct RightInspectorView: View {
                 HStack {
                     Text("CHANGED FILES (\(state.selectedCommitFiles.count))")
                         .font(.system(size: 10.5, weight: .semibold)).foregroundStyle(t.textSecondary)
-                    Spacer()
+                        .lineLimit(1).truncationMode(.tail)
+                    Spacer(minLength: 4)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 6)
 
@@ -64,11 +68,11 @@ public struct RightInspectorView: View {
                     LazyVStack(spacing: 2) {
                         ForEach(state.selectedCommitFiles) { f in
                             HStack(spacing: 6) {
-                                Text(f.status).font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundStyle(t.accentTeal)
+                                Text(f.status).font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundStyle(t.accentTeal).fixedSize()
                                 Text(f.path).font(.system(size: 12)).lineLimit(1).truncationMode(.middle)
-                                Spacer()
-                                Text("+\(f.additions)").font(.system(size: 10, design: .monospaced)).foregroundStyle(t.accentGreen)
-                                Text("-\(f.deletions)").font(.system(size: 10, design: .monospaced)).foregroundStyle(t.accentRed)
+                                Spacer(minLength: 4)
+                                Text("+\(f.additions)").font(.system(size: 10, design: .monospaced)).foregroundStyle(t.accentGreen).fixedSize()
+                                Text("-\(f.deletions)").font(.system(size: 10, design: .monospaced)).foregroundStyle(t.accentRed).fixedSize()
                             }
                             .padding(.horizontal, 10).padding(.vertical, 5)
                             .contentShape(Rectangle())
@@ -141,12 +145,13 @@ public struct RightInspectorView: View {
                         .padding(.horizontal, 10).padding(.top, 6)
                     ForEach(conflicted) { f in
                         HStack {
-                            Text(f.path).font(.system(size: 12, weight: .medium)).lineLimit(1)
-                            Spacer()
+                            Text(f.path).font(.system(size: 12, weight: .medium)).lineLimit(1).truncationMode(.middle)
+                            Spacer(minLength: 4)
                             Text("Resolve")
                                 .font(.system(size: 10, weight: .bold))
                                 .padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(t.accentAmber).foregroundStyle(.black).clipShape(RoundedRectangle(cornerRadius: 4))
+                                .fixedSize()
                         }
                         .padding(.horizontal, 10).padding(.vertical, 4)
                         .background(t.accentRed.opacity(0.14))
@@ -158,7 +163,8 @@ public struct RightInspectorView: View {
             // Unstaged
             HStack {
                 Text("UNSTAGED FILES (\(unstaged.count))").font(.system(size: 10.5, weight: .semibold)).foregroundStyle(t.textSecondary)
-                Spacer()
+                    .lineLimit(1).truncationMode(.tail).layoutPriority(-1)
+                Spacer(minLength: 4)
                 if !unstaged.isEmpty {
                     Button("Stage all") {
                         Task {
@@ -168,6 +174,7 @@ public struct RightInspectorView: View {
                         }
                     }
                     .font(.system(size: 11, weight: .medium)).foregroundStyle(t.accentGreen).buttonStyle(.plain)
+                    .fixedSize()
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
@@ -187,8 +194,9 @@ public struct RightInspectorView: View {
                                 Text(f.statusLabel == "untracked" ? "?" : String(f.statusLabel.prefix(1)).uppercased())
                                     .font(.system(size: 10, weight: .bold, design: .monospaced))
                                     .foregroundStyle(f.statusLabel == "deleted" ? t.accentRed : t.accentAmber)
+                                    .fixedSize()
                                 Text(f.path).font(.system(size: 12)).lineLimit(1).truncationMode(.middle)
-                                Spacer()
+                                Spacer(minLength: 4)
                                 Button {
                                     Task {
                                         guard let repo = state.activeRepoPath else { return }
@@ -197,6 +205,7 @@ public struct RightInspectorView: View {
                                     }
                                 } label: { Image(systemName: "plus").foregroundStyle(t.accentGreen) }
                                 .buttonStyle(.plain)
+                                .fixedSize()
                             }
                             .padding(.horizontal, 10).padding(.vertical, 4)
                             .contentShape(Rectangle())
@@ -212,7 +221,8 @@ public struct RightInspectorView: View {
             // Staged
             HStack {
                 Text("STAGED FILES (\(staged.count))").font(.system(size: 10.5, weight: .semibold)).foregroundStyle(t.textSecondary)
-                Spacer()
+                    .lineLimit(1).truncationMode(.tail).layoutPriority(-1)
+                Spacer(minLength: 4)
                 if !staged.isEmpty {
                     Button("Unstage all") {
                         Task {
@@ -222,6 +232,7 @@ public struct RightInspectorView: View {
                         }
                     }
                     .font(.system(size: 11, weight: .medium)).foregroundStyle(t.accentAmber).buttonStyle(.plain)
+                    .fixedSize()
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
@@ -241,8 +252,9 @@ public struct RightInspectorView: View {
                             HStack(spacing: 6) {
                                 Text(String(f.statusLabel.prefix(1)).uppercased())
                                     .font(.system(size: 10, weight: .bold, design: .monospaced)).foregroundStyle(t.accentGreen)
+                                    .fixedSize()
                                 Text(f.path).font(.system(size: 12)).lineLimit(1).truncationMode(.middle)
-                                Spacer()
+                                Spacer(minLength: 4)
                                 Button {
                                     Task {
                                         guard let repo = state.activeRepoPath else { return }
@@ -251,6 +263,7 @@ public struct RightInspectorView: View {
                                     }
                                 } label: { Image(systemName: "minus").foregroundStyle(t.accentAmber) }
                                 .buttonStyle(.plain)
+                                .fixedSize()
                             }
                             .padding(.horizontal, 10).padding(.vertical, 4)
                             .contentShape(Rectangle())
@@ -267,7 +280,8 @@ public struct RightInspectorView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("COMMIT MESSAGE").font(.system(size: 10.5, weight: .semibold)).foregroundStyle(t.textSecondary)
-                    Spacer()
+                        .lineLimit(1).truncationMode(.tail).layoutPriority(-1)
+                    Spacer(minLength: 4)
                     Button {
                         Task {
                             guard let repo = state.activeRepoPath else { return }
@@ -290,6 +304,7 @@ public struct RightInspectorView: View {
                     }
                     .disabled(aiBusy)
                     .buttonStyle(.plain)
+                    .fixedSize()
                 }
 
                 HStack {
@@ -299,6 +314,7 @@ public struct RightInspectorView: View {
                     Text("\(summary.count)")
                         .font(.system(size: 10, design: .monospaced))
                         .foregroundStyle(summary.count > 72 ? t.accentRed : (summary.count > 50 ? t.accentAmber : t.textMuted))
+                        .fixedSize()
                 }
                 .padding(7)
                 .background(t.bgInput)
@@ -339,6 +355,8 @@ public struct RightInspectorView: View {
                 } label: {
                     Text(committing ? "Committing..." : "Commit changes (\(staged.count) file(s))")
                         .font(.system(size: 12, weight: .semibold))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7)
                         .background((staged.isEmpty && !amend) || summary.trimmingCharacters(in: .whitespaces).isEmpty ? t.accentGreen.opacity(0.4) : t.accentGreen)

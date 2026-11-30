@@ -180,12 +180,10 @@ public struct WorkspacesView: View {
 
         HSplitView {
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Label("WORKSPACES", systemImage: "square.stack.3d.up.fill")
-                        .font(.system(size: 11, weight: .semibold)).foregroundStyle(t.textSecondary)
-                    Spacer()
-                    Button("Scan") { state.openWorkspaceOpen = true }.controlSize(.small)
-                    Button("New") { creating.toggle() }.buttonStyle(.borderedProminent).tint(t.accentTeal).controlSize(.small)
+                // Full labels when they fit; icon-only buttons (with tooltips) in a narrow column.
+                ViewThatFits(in: .horizontal) {
+                    workspacesHeader(iconOnly: false)
+                    workspacesHeader(iconOnly: true)
                 }
 
                 if creating {
@@ -201,6 +199,7 @@ public struct WorkspacesView: View {
                             newName = ""; creating = false
                         }
                         .controlSize(.small)
+                        .fixedSize()
                     }
                 }
 
@@ -210,10 +209,10 @@ public struct WorkspacesView: View {
                             let isSel = ws.id == selectedWs?.id
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(ws.name).font(.system(size: 12, weight: .semibold))
-                                    Text("\(ws.repoPaths.count) repo(s)").font(.system(size: 10)).foregroundStyle(t.textMuted)
+                                    Text(ws.name).font(.system(size: 12, weight: .semibold)).lineLimit(1).truncationMode(.tail)
+                                    Text("\(ws.repoPaths.count) repo(s)").font(.system(size: 10)).foregroundStyle(t.textMuted).lineLimit(1)
                                 }
-                                Spacer()
+                                Spacer(minLength: 4)
                                 Button {
                                     var next = state.config
                                     next.workspaces.removeAll { $0.id == ws.id }
@@ -221,8 +220,11 @@ public struct WorkspacesView: View {
                                     if state.selectedWorkspaceId == ws.id { state.selectedWorkspaceId = next.workspaces.first?.id }
                                 } label: { Image(systemName: "trash").font(.system(size: 11)).foregroundStyle(t.accentRed) }
                                 .buttonStyle(.plain)
+                                .fixedSize()
+                                .help("Delete workspace")
                             }
                             .padding(8)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .background(isSel ? t.accentTeal.opacity(0.16) : .clear)
                             .foregroundStyle(isSel ? t.accentTeal : t.textPrimary)
                             .clipShape(RoundedRectangle(cornerRadius: 6))
@@ -258,13 +260,14 @@ public struct WorkspacesView: View {
                                 Text(s.name).font(.system(size: 12.5, weight: .semibold)).lineLimit(1)
                                 Text(s.path).font(.system(size: 10.5, design: .monospaced)).foregroundStyle(t.textMuted).lineLimit(1).truncationMode(.middle)
                             }
-                            Spacer()
-                            Text(s.branch ?? "detached").font(.system(size: 11)).lineLimit(1).padding(.horizontal, 6).padding(.vertical, 2).background(t.bgElevated).clipShape(RoundedRectangle(cornerRadius: 4))
+                            Spacer(minLength: 4)
+                            Text(s.branch ?? "detached").font(.system(size: 11)).lineLimit(1).truncationMode(.tail).padding(.horizontal, 6).padding(.vertical, 2).background(t.bgElevated).clipShape(RoundedRectangle(cornerRadius: 4))
                             Text(s.dirtyCount > 0 ? "\(s.dirtyCount) dirty" : "Clean")
                                 .font(.system(size: 11)).foregroundStyle(s.dirtyCount > 0 ? t.accentAmber : t.accentGreen)
+                                .lineLimit(1)
                                 .frame(width: 68, alignment: .trailing)
-                            Text("↑\(s.ahead) ↓\(s.behind)").font(.system(size: 11, design: .monospaced)).frame(width: 56)
-                            Button("Open Tab") { Task { await state.openRepoTab(s.path) } }.controlSize(.small)
+                            Text("↑\(s.ahead) ↓\(s.behind)").font(.system(size: 11, design: .monospaced)).lineLimit(1).frame(width: 56)
+                            Button("Open Tab") { Task { await state.openRepoTab(s.path) } }.controlSize(.small).fixedSize()
                         }
                     }
                     .scrollContentBackground(.hidden)
@@ -275,9 +278,42 @@ public struct WorkspacesView: View {
                 }
             }
             .padding(20)
+            .frame(minWidth: 360, maxWidth: .infinity)
             .background(t.bgCanvas)
             .task(id: "\(selectedWs?.id ?? "")-\(selectedWs?.repoPaths.count ?? 0)") {
                 await reloadSummaries(selectedWs)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func workspacesHeader(iconOnly: Bool) -> some View {
+        let t = state.theme
+        HStack(spacing: 6) {
+            Label("WORKSPACES", systemImage: "square.stack.3d.up.fill")
+                .font(.system(size: 11, weight: .semibold)).foregroundStyle(t.textSecondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .layoutPriority(-1)
+            Spacer(minLength: 4)
+            if iconOnly {
+                Button { state.openWorkspaceOpen = true } label: { Image(systemName: "magnifyingglass") }
+                    .controlSize(.small)
+                    .fixedSize()
+                    .help("Scan a folder for Git repositories")
+                Button { creating.toggle() } label: { Image(systemName: "plus") }
+                    .buttonStyle(.borderedProminent).tint(t.accentTeal).controlSize(.small)
+                    .fixedSize()
+                    .help("New workspace")
+            } else {
+                Button("Scan") { state.openWorkspaceOpen = true }
+                    .controlSize(.small)
+                    .fixedSize()
+                    .help("Scan a folder for Git repositories")
+                Button("New") { creating.toggle() }
+                    .buttonStyle(.borderedProminent).tint(t.accentTeal).controlSize(.small)
+                    .fixedSize()
+                    .help("New workspace")
             }
         }
     }
@@ -492,9 +528,9 @@ public struct LaunchpadView: View {
                                     HStack {
                                         Text(w.name).font(.system(size: 12, weight: .semibold)).lineLimit(1)
                                         Text(w.branch ?? "detached").font(.system(size: 11)).foregroundStyle(t.textSecondary).lineLimit(1)
-                                        Spacer()
-                                        if w.dirtyCount > 0 { Text("\(w.dirtyCount) dirty").foregroundStyle(t.accentAmber) }
-                                        Button("Open") { Task { await state.openRepoTab(w.path) } }.controlSize(.small)
+                                        Spacer(minLength: 4)
+                                        if w.dirtyCount > 0 { Text("\(w.dirtyCount) dirty").foregroundStyle(t.accentAmber).lineLimit(1).fixedSize() }
+                                        Button("Open") { Task { await state.openRepoTab(w.path) } }.controlSize(.small).fixedSize()
                                     }
                                     .padding(.vertical, 3)
                                 }
@@ -533,13 +569,13 @@ public struct LaunchpadView: View {
                             Text("#\(pr.number) \(pr.title)").font(.system(size: 12, weight: .semibold)).lineLimit(1)
                             Text("\(pr.repoName) · \(pr.sourceBranch) → \(pr.targetBranch)").font(.system(size: 11)).foregroundStyle(t.textMuted).lineLimit(1)
                         }
-                        Spacer()
+                        Spacer(minLength: 4)
                         Button("Checkout") {
                             Task {
                                 _ = try? await ForgeService.checkoutPullRequest(repoPath: pr.repoPath, prNumber: pr.number, sourceBranch: pr.sourceBranch)
                                 await state.openRepoTab(pr.repoPath)
                             }
-                        }.controlSize(.small)
+                        }.controlSize(.small).fixedSize()
                     }
                     .padding(.vertical, 4)
                 }
@@ -559,9 +595,9 @@ public struct LaunchpadView: View {
                             Text("#\(iss.number) \(iss.title)").font(.system(size: 12, weight: .semibold)).lineLimit(1)
                             Text("\(iss.repoName) · \(iss.author)").font(.system(size: 11)).foregroundStyle(t.textMuted).lineLimit(1)
                         }
-                        Spacer()
+                        Spacer(minLength: 4)
                         if let url = URL(string: iss.url) {
-                            Button("Open") { NSWorkspace.shared.open(url) }.controlSize(.small)
+                            Button("Open") { NSWorkspace.shared.open(url) }.controlSize(.small).fixedSize()
                         }
                     }
                     .padding(.vertical, 4)

@@ -20,13 +20,15 @@ public struct LeftSidebarView: View {
                         Text("Filtered: \(state.branchFilter)")
                             .font(.system(size: 11))
                             .lineLimit(1)
-                        Spacer()
+                            .truncationMode(.tail)
+                        Spacer(minLength: 4)
                         Button("Clear") {
                             state.branchFilter = ""
                             Task { await state.refreshCore() }
                         }
                         .font(.system(size: 11, weight: .semibold))
                         .buttonStyle(.plain)
+                        .fixedSize()
                     }
                     .padding(6)
                     .background(t.accentTeal.opacity(0.15))
@@ -49,11 +51,14 @@ public struct LeftSidebarView: View {
                             Text(br.name)
                                 .font(.system(size: 12, weight: br.isHead ? .semibold : .regular))
                                 .lineLimit(1)
-                            Spacer()
+                                .truncationMode(.tail)
+                            Spacer(minLength: 4)
                             if br.ahead > 0 || br.behind > 0 {
                                 Text("\(br.ahead > 0 ? "↑\(br.ahead)" : "")\(br.behind > 0 ? "↓\(br.behind)" : "")")
                                     .font(.system(size: 10))
                                     .foregroundStyle(t.textSecondary)
+                                    .lineLimit(1)
+                                    .fixedSize()
                             }
                         }
                         .padding(.horizontal, 14).padding(.vertical, 4)
@@ -113,8 +118,8 @@ public struct LeftSidebarView: View {
                     ForEach(remoteBranches) { rb in
                         HStack(spacing: 6) {
                             Image(systemName: "cloud").font(.system(size: 10)).foregroundStyle(t.accentBlue)
-                            Text(rb.name).font(.system(size: 12)).lineLimit(1)
-                            Spacer()
+                            Text(rb.name).font(.system(size: 12)).lineLimit(1).truncationMode(.tail)
+                            Spacer(minLength: 4)
                         }
                         .padding(.horizontal, 14).padding(.vertical, 4)
                         .contentShape(Rectangle())
@@ -127,10 +132,10 @@ public struct LeftSidebarView: View {
                 if expanded.contains("prs") {
                     ForEach(state.pullRequests) { pr in
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("#\(pr.number) \(pr.title)").font(.system(size: 11.5, weight: .medium)).lineLimit(1)
+                            Text("#\(pr.number) \(pr.title)").font(.system(size: 11.5, weight: .medium)).lineLimit(1).truncationMode(.tail)
                             HStack {
-                                Text(pr.sourceBranch).font(.system(size: 10)).foregroundStyle(t.textMuted)
-                                Spacer()
+                                Text(pr.sourceBranch).font(.system(size: 10)).foregroundStyle(t.textMuted).lineLimit(1).truncationMode(.tail)
+                                Spacer(minLength: 4)
                                 Button("Checkout") {
                                     Task {
                                         guard let repo = state.activeRepoPath else { return }
@@ -144,8 +149,10 @@ public struct LeftSidebarView: View {
                                 .font(.system(size: 10, weight: .semibold))
                                 .foregroundStyle(t.accentTeal)
                                 .buttonStyle(.plain)
+                                .fixedSize()
                             }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 14).padding(.vertical, 4)
                     }
                 }
@@ -158,8 +165,8 @@ public struct LeftSidebarView: View {
                             if let url = URL(string: iss.url) { NSWorkspace.shared.open(url) }
                         } label: {
                             HStack {
-                                Text("#\(iss.number) \(iss.title)").font(.system(size: 11.5)).lineLimit(1)
-                                Spacer()
+                                Text("#\(iss.number) \(iss.title)").font(.system(size: 11.5)).lineLimit(1).truncationMode(.tail)
+                                Spacer(minLength: 4)
                                 Image(systemName: "arrow.up.right.square").font(.system(size: 10)).foregroundStyle(t.textMuted)
                             }
                             .padding(.horizontal, 14).padding(.vertical, 4)
@@ -176,8 +183,8 @@ public struct LeftSidebarView: View {
                     ForEach(state.worktrees) { wt in
                         HStack {
                             Image(systemName: "arrow.branch").font(.system(size: 10)).foregroundStyle(wt.isMain ? t.accentTeal : t.accentPurple)
-                            Text(wt.branch ?? String(wt.headSha.prefix(7))).font(.system(size: 12)).lineLimit(1)
-                            Spacer()
+                            Text(wt.branch ?? String(wt.headSha.prefix(7))).font(.system(size: 12)).lineLimit(1).truncationMode(.tail)
+                            Spacer(minLength: 4)
                             if !wt.isMain {
                                 Button {
                                     Task {
@@ -187,6 +194,7 @@ public struct LeftSidebarView: View {
                                     }
                                 } label: { Image(systemName: "trash").font(.system(size: 10)).foregroundStyle(t.accentRed) }
                                 .buttonStyle(.plain)
+                                .fixedSize()
                             }
                         }
                         .padding(.horizontal, 14).padding(.vertical, 4)
@@ -202,8 +210,8 @@ public struct LeftSidebarView: View {
                     ForEach(state.tags) { tag in
                         HStack {
                             Image(systemName: "tag.fill").font(.system(size: 10)).foregroundStyle(t.accentAmber)
-                            Text(tag.name).font(.system(size: 12)).lineLimit(1)
-                            Spacer()
+                            Text(tag.name).font(.system(size: 12)).lineLimit(1).truncationMode(.tail)
+                            Spacer(minLength: 4)
                         }
                         .padding(.horizontal, 14).padding(.vertical, 4)
                         .onTapGesture(count: 2) { checkout(tag.name) }
@@ -218,8 +226,8 @@ public struct LeftSidebarView: View {
                     ForEach(state.stashes) { st in
                         HStack {
                             Image(systemName: "archivebox.fill").font(.system(size: 10)).foregroundStyle(t.accentAmber)
-                            Text(st.message).font(.system(size: 11.5)).lineLimit(1)
-                            Spacer()
+                            Text(st.message).font(.system(size: 11.5)).lineLimit(1).truncationMode(.tail)
+                            Spacer(minLength: 4)
                         }
                         .padding(.horizontal, 14).padding(.vertical, 4)
                         .contextMenu {
@@ -255,9 +263,9 @@ public struct LeftSidebarView: View {
                 if expanded.contains("submodules") {
                     ForEach(state.submodules) { sm in
                         HStack {
-                            Text(sm.path).font(.system(size: 11.5)).lineLimit(1)
-                            Spacer()
-                            Text(sm.status).font(.system(size: 10)).foregroundStyle(t.textMuted)
+                            Text(sm.path).font(.system(size: 11.5)).lineLimit(1).truncationMode(.middle)
+                            Spacer(minLength: 4)
+                            Text(sm.status).font(.system(size: 10)).foregroundStyle(t.textMuted).lineLimit(1).fixedSize()
                         }
                         .padding(.horizontal, 14).padding(.vertical, 4)
                     }
@@ -268,8 +276,17 @@ public struct LeftSidebarView: View {
                 if expanded.contains("gitflow") {
                     VStack(alignment: .leading, spacing: 6) {
                         if state.gitflow?.initialized == true {
-                            Button("Start Feature / Release / Hotfix") {
-                                state.actionSheet = .gitflowStart
+                            // Long label does not fit at the sidebar's minimum width; fall back to a short one.
+                            ViewThatFits(in: .horizontal) {
+                                Button("Start Feature / Release / Hotfix") {
+                                    state.actionSheet = .gitflowStart
+                                }
+                                .fixedSize()
+                                Button("Start GitFlow…") {
+                                    state.actionSheet = .gitflowStart
+                                }
+                                .fixedSize()
+                                .help("Start Feature / Release / Hotfix")
                             }
                             .buttonStyle(.borderedProminent)
                             .tint(t.accentTeal)
@@ -304,11 +321,12 @@ public struct LeftSidebarView: View {
                                     }
                                 }
                                 .controlSize(.small)
+                                .fixedSize()
                             }
                             ForEach(state.lfsStatus?.trackedPatterns ?? [], id: \.self) { pat in
                                 HStack {
-                                    Text(pat).font(.system(size: 11, design: .monospaced))
-                                    Spacer()
+                                    Text(pat).font(.system(size: 11, design: .monospaced)).lineLimit(1).truncationMode(.middle)
+                                    Spacer(minLength: 4)
                                     Button("Untrack") {
                                         Task {
                                             guard let repo = state.activeRepoPath else { return }
@@ -316,7 +334,7 @@ public struct LeftSidebarView: View {
                                             await state.refreshCore()
                                         }
                                     }
-                                    .font(.system(size: 10)).foregroundStyle(t.accentRed).buttonStyle(.plain)
+                                    .font(.system(size: 10)).foregroundStyle(t.accentRed).buttonStyle(.plain).fixedSize()
                                 }
                             }
                         } else {
@@ -327,6 +345,7 @@ public struct LeftSidebarView: View {
                 }
             }
             .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(t.bgSidebar)
         .overlay(alignment: .trailing) { Rectangle().fill(t.borderSubtle).frame(width: 1) }
@@ -348,19 +367,27 @@ public struct LeftSidebarView: View {
             Image(systemName: isOpen ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .bold))
             Image(systemName: icon).font(.system(size: 11))
             Text(title).font(.system(size: 10.5, weight: .semibold))
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .layoutPriority(-1)
             Text(count)
                 .font(.system(size: 9.5))
+                .lineLimit(1)
                 .padding(.horizontal, 5).padding(.vertical, 1)
                 .background(t.bgElevated)
                 .clipShape(Capsule())
-            Spacer()
+                .fixedSize()
+            Spacer(minLength: 4)
             if let onAdd {
                 Button(action: onAdd) {
                     Image(systemName: "plus").font(.system(size: 10, weight: .bold))
                 }
                 .buttonStyle(.plain)
+                .fixedSize()
+                .help("Add")
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(t.textSecondary)
         .padding(.horizontal, 10).padding(.vertical, 6)
         .contentShape(Rectangle())
