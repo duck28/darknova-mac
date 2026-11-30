@@ -80,7 +80,7 @@ public struct MergeConflictEditorView: View {
     }
 
     @ViewBuilder
-    private func conflictTitle(data: ConflictFileData, theme t: KrakenTheme) -> some View {
+    private func conflictTitle(data: ConflictFileData, theme t: TakoTheme) -> some View {
         HStack(spacing: 8) {
             Text("3-WAY MERGE").font(.system(size: 10, weight: .bold))
                 .padding(.horizontal, 6).padding(.vertical, 2)
@@ -94,7 +94,7 @@ public struct MergeConflictEditorView: View {
     }
 
     @ViewBuilder
-    private func conflictButtons(data: ConflictFileData, output: String, theme t: KrakenTheme) -> some View {
+    private func conflictButtons(data: ConflictFileData, output: String, theme t: TakoTheme) -> some View {
         HStack(spacing: 6) {
             Button("All Current") { applyAll(["ours"], data: data) }.controlSize(.small)
             Button("All Incoming") { applyAll(["theirs"], data: data) }.controlSize(.small)
@@ -118,7 +118,7 @@ public struct MergeConflictEditorView: View {
     }
 
     @ViewBuilder
-    private func oursPane(data: ConflictFileData, theme t: KrakenTheme) -> some View {
+    private func oursPane(data: ConflictFileData, theme t: TakoTheme) -> some View {
         VStack(spacing: 0) {
             Text("Current (\(data.oursLabel))")
                 .font(.system(size: 11.5, weight: .semibold)).foregroundStyle(t.accentTeal)
@@ -154,7 +154,7 @@ public struct MergeConflictEditorView: View {
     }
 
     @ViewBuilder
-    private func theirsPane(data: ConflictFileData, theme t: KrakenTheme) -> some View {
+    private func theirsPane(data: ConflictFileData, theme t: TakoTheme) -> some View {
         VStack(spacing: 0) {
             Text("Incoming (\(data.theirsLabel))")
                 .font(.system(size: 11.5, weight: .semibold)).foregroundStyle(t.accentPurple)

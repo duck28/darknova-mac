@@ -9,7 +9,7 @@ public final class ConfigStore {
         } else {
             let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
                 ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-            let dir = appSupport.appendingPathComponent("OpenKraken", isDirectory: true)
+            let dir = appSupport.appendingPathComponent("Tako", isDirectory: true)
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             self.configURL = dir.appendingPathComponent("config.json")
         }

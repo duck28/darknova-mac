@@ -1,6 +1,6 @@
 import SwiftUI
 
-public struct KrakenTheme: Sendable {
+public struct TakoTheme: Sendable {
     public let bgApp: Color
     public let bgChrome: Color
     public let bgToolbar: Color
@@ -27,10 +27,10 @@ public struct KrakenTheme: Sendable {
     public let accentBlue: Color
     public let accentPurple: Color
 
-    public static func forName(_ name: ThemeName) -> KrakenTheme {
+    public static func forName(_ name: ThemeName) -> TakoTheme {
         switch name {
         case .dark:
-            return KrakenTheme(
+            return TakoTheme(
                 bgApp: Color(hex: "#161a21"),
                 bgChrome: Color(hex: "#222731"),
                 bgToolbar: Color(hex: "#1e232c"),
@@ -55,7 +55,7 @@ public struct KrakenTheme: Sendable {
                 accentPurple: Color(hex: "#a87ffb")
             )
         case .midnight:
-            return KrakenTheme(
+            return TakoTheme(
                 bgApp: Color(hex: "#0f1320"),
                 bgChrome: Color(hex: "#161b2e"),
                 bgToolbar: Color(hex: "#131829"),
@@ -80,7 +80,7 @@ public struct KrakenTheme: Sendable {
                 accentPurple: Color(hex: "#a87ffb")
             )
         case .light:
-            return KrakenTheme(
+            return TakoTheme(
                 bgApp: Color(hex: "#f3f5f8"),
                 bgChrome: Color(hex: "#e5e9f0"),
                 bgToolbar: Color(hex: "#eef1f6"),
@@ -105,7 +105,7 @@ public struct KrakenTheme: Sendable {
                 accentPurple: Color(hex: "#7c3aed")
             )
         case .highContrast:
-            return KrakenTheme(
+            return TakoTheme(
                 bgApp: Color(hex: "#000000"),
                 bgChrome: Color(hex: "#0a0c10"),
                 bgToolbar: Color(hex: "#0e1117"),

@@ -76,7 +76,7 @@ public enum ForgeService {
         }
 
         var req = URLRequest(url: URL(string: urlStr)!)
-        req.setValue("OpenKraken", forHTTPHeaderField: "User-Agent")
+        req.setValue("Tako", forHTTPHeaderField: "User-Agent")
         if !token.isEmpty {
             switch forge.provider {
             case .github: req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -125,7 +125,7 @@ public enum ForgeService {
             urlStr = "https://\(forge.host)/api/v1/repos/\(forge.owner)/\(forge.repo)/issues?state=open&type=issues&limit=30"
         }
         var req = URLRequest(url: URL(string: urlStr)!)
-        req.setValue("OpenKraken", forHTTPHeaderField: "User-Agent")
+        req.setValue("Tako", forHTTPHeaderField: "User-Agent")
         if !token.isEmpty {
             switch forge.provider {
             case .github: req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -173,7 +173,7 @@ public enum ForgeService {
         let urlStr = "\(apiBase)/repos/\(forge.owner)/\(forge.repo)/pulls"
         var req = URLRequest(url: URL(string: urlStr)!)
         req.httpMethod = "POST"
-        req.setValue("OpenKraken", forHTTPHeaderField: "User-Agent")
+        req.setValue("Tako", forHTTPHeaderField: "User-Agent")
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("Bearer \(account.token)", forHTTPHeaderField: "Authorization")
         req.httpBody = try JSONSerialization.data(withJSONObject: ["title": title, "body": body, "head": head, "base": base, "draft": draft])
@@ -229,11 +229,11 @@ public enum ForgeService {
         }
         var req = URLRequest(url: URL(string: "https://api.github.com/gists")!)
         req.httpMethod = "POST"
-        req.setValue("OpenKraken", forHTTPHeaderField: "User-Agent")
+        req.setValue("Tako", forHTTPHeaderField: "User-Agent")
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         req.httpBody = try JSONSerialization.data(withJSONObject: [
-            "description": description.isEmpty ? "OpenKraken Patch" : description,
+            "description": description.isEmpty ? "Tako Patch" : description,
             "public": isPublic,
             "files": [filename: ["content": content]]
         ])

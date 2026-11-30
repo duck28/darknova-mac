@@ -7,7 +7,7 @@ if [[ "${1:-}" == "--debug" ]]; then
   MODE="debug"
 fi
 
-APP_NAME="OpenKraken"
+APP_NAME="Tako"
 BUILD_DIR="$ROOT_DIR/build/app"
 APP_BUNDLE="$BUILD_DIR/$APP_NAME.app"
 CONTENTS="$APP_BUNDLE/Contents"
@@ -29,8 +29,8 @@ fi
 
 SDK_PATH="$(xcrun --show-sdk-path)"
 SOURCES=()
-while IFS= read -r -d '' f; do SOURCES+=("$f"); done < <(find "$ROOT_DIR/OpenKrakenKit/Sources/OpenKrakenCore" -name '*.swift' -print0)
-while IFS= read -r -d '' f; do SOURCES+=("$f"); done < <(find "$ROOT_DIR/OpenKraken/Sources" -name '*.swift' -print0)
+while IFS= read -r -d '' f; do SOURCES+=("$f"); done < <(find "$ROOT_DIR/TakoKit/Sources/TakoCore" -name '*.swift' -print0)
+while IFS= read -r -d '' f; do SOURCES+=("$f"); done < <(find "$ROOT_DIR/Tako/Sources" -name '*.swift' -print0)
 
 echo "Compiling ${#SOURCES[@]} Swift source files ($MODE)..."
 swiftc "${SWIFT_FLAGS[@]}" \
@@ -39,7 +39,7 @@ swiftc "${SWIFT_FLAGS[@]}" \
   -o "$MACOS_DIR/$APP_NAME" \
   "${SOURCES[@]}"
 
-cp "$ROOT_DIR/OpenKraken/Info.plist" "$CONTENTS/Info.plist"
-cp "$ROOT_DIR/OpenKraken/Resources/AppIcon.icns" "$RES_DIR/AppIcon.icns"
+cp "$ROOT_DIR/Tako/Info.plist" "$CONTENTS/Info.plist"
+cp "$ROOT_DIR/Tako/Resources/AppIcon.icns" "$RES_DIR/AppIcon.icns"
 
 echo "Built $APP_BUNDLE"

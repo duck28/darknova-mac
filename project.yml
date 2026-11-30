@@ -1,7 +1,7 @@
-# XcodeGen spec for OpenKraken for macOS. Generate the Xcode project with:
+# XcodeGen spec for Tako for macOS. Generate the Xcode project with:
 #   brew install xcodegen && xcodegen generate
-# OpenKraken.xcodeproj is generated output — edit this file, not the project.
-name: OpenKraken
+# Tako.xcodeproj is generated output — edit this file, not the project.
+name: Tako
 
 options:
   bundleIdPrefix: com.roland-matuz
@@ -16,31 +16,31 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
 
 targets:
-  OpenKraken:
+  Tako:
     type: application
     platform: macOS
     sources:
-      - path: OpenKraken/Sources
-      - path: OpenKraken/Assets.xcassets
-      - path: OpenKrakenKit/Sources/OpenKrakenCore
-        group: OpenKrakenCore
+      - path: Tako/Sources
+      - path: Tako/Assets.xcassets
+      - path: TakoKit/Sources/TakoCore
+        group: TakoCore
     info:
-      path: OpenKraken/Info.plist
+      path: Tako/Info.plist
       properties:
-        CFBundleName: OpenKraken
-        CFBundleDisplayName: OpenKraken
+        CFBundleName: Tako
+        CFBundleDisplayName: Tako
         CFBundleIconFile: AppIcon
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.developer-tools
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
-        NSHumanReadableCopyright: "© 2026 OpenKraken Contributors"
+        NSHumanReadableCopyright: "© 2026 Tako Contributors"
     entitlements:
-      path: OpenKraken/OpenKraken.entitlements
+      path: Tako/Tako.entitlements
       properties:
         com.apple.security.app-sandbox: false
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        PRODUCT_BUNDLE_IDENTIFIER: com.roland-matuz.openkraken
+        PRODUCT_BUNDLE_IDENTIFIER: com.roland-matuz.tako
         ENABLE_HARDENED_RUNTIME: YES

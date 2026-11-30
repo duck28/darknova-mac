@@ -366,7 +366,7 @@ public struct ProfileConfig: Codable, Hashable, Identifiable, Sendable {
         name: String,
         avatarColor: String = "#1fb59b",
         avatarType: AvatarKind = .creature,
-        avatarCreature: String = "kraken",
+        avatarCreature: String = "octopus",
         avatarPhoto: String = "",
         gitName: String = "",
         gitEmail: String = "",
@@ -555,7 +555,7 @@ public struct AppConfig: Codable, Hashable, Sendable {
                 name: "Default Profile",
                 avatarColor: "#1fb59b",
                 avatarType: .creature,
-                avatarCreature: "kraken"
+                avatarCreature: "octopus"
             )
         ],
         workspaces: [],

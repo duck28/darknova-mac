@@ -1,4 +1,4 @@
-# Builds OpenKraken.app (Apple silicon) and publishes it as a GitHub Release.
+# Builds Tako.app (Apple silicon) and publishes it as a GitHub Release.
 #
 # Release:  git tag v1.2.0 && git push github v1.2.0
 name: Release
@@ -30,9 +30,9 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       - name: Core unit tests
-        run: cd OpenKrakenKit && swift test
+        run: cd TakoKit && swift test
 
-      - name: Build OpenKraken.app
+      - name: Build Tako.app
         run: |
           chmod +x scripts/build-app.sh
           scripts/build-app.sh
@@ -40,20 +40,20 @@ jobs:
       - name: Package (.dmg and .zip)
         run: |
           mkdir -p dist dmg
-          ditto -c -k --keepParent build/app/OpenKraken.app "dist/OpenKraken-$VERSION-macOS.zip"
-          cp -R build/app/OpenKraken.app dmg/
+          ditto -c -k --keepParent build/app/Tako.app "dist/Tako-$VERSION-macOS.zip"
+          cp -R build/app/Tako.app dmg/
           ln -s /Applications dmg/Applications
-          hdiutil create -volname "OpenKraken $VERSION" -srcfolder dmg -ov -format UDZO "dist/OpenKraken-$VERSION-macOS.dmg"
+          hdiutil create -volname "Tako $VERSION" -srcfolder dmg -ov -format UDZO "dist/Tako-$VERSION-macOS.dmg"
           (cd dist && shasum -a 256 * > SHA256SUMS.txt)
 
       - name: Publish release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          name: OpenKraken for Mac ${{ github.ref_name }}
+          name: Tako for Mac ${{ github.ref_name }}
           files: dist/*
           body: |
-            OpenKraken for Mac ${{ github.ref_name }} — Apple silicon, macOS 14 or later.
+            Tako for Mac ${{ github.ref_name }} — Apple silicon, macOS 14 or later.
 
-            Open the `.dmg` and drag OpenKraken to Applications. The app is not notarized yet: on first launch,
-            open System Settings → Privacy & Security and click "Open Anyway" for OpenKraken.
+            Open the `.dmg` and drag Tako to Applications. The app is not notarized yet: on first launch,
+            open System Settings → Privacy & Security and click "Open Anyway" for Tako.
             Verify your download against `SHA256SUMS.txt` (`shasum -a 256 <file>`).

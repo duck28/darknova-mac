@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct OpenKrakenApp: App {
+struct TakoApp: App {
     @State private var appState = AppState()
 
     init() {

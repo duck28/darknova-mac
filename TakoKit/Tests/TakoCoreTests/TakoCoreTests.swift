@@ -1,7 +1,7 @@
 import XCTest
-@testable import OpenKrakenCore
+@testable import TakoCore
 
-final class OpenKrakenCoreTests: XCTestCase {
+final class TakoCoreTests: XCTestCase {
     func testGraphLayoutMergeAndWip() {
         let c1 = CommitInfo(sha: "c1", shortSha: "c1", parents: [], authorName: "A", authorEmail: "a@x", authorTimestamp: 1, committerName: "A", committerEmail: "a@x", committerTimestamp: 1, subject: "root", body: "", refs: [], gpgStatus: "N", gpgSigner: "")
         let c2 = CommitInfo(sha: "c2", shortSha: "c2", parents: ["c1"], authorName: "A", authorEmail: "a@x", authorTimestamp: 2, committerName: "A", committerEmail: "a@x", committerTimestamp: 2, subject: "feat", body: "", refs: [], gpgStatus: "N", gpgSigner: "")

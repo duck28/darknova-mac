@@ -1020,7 +1020,7 @@ public enum GitService {
     }
 
     public static func startInteractiveRebase(repoPath: String, ontoSha: String, steps: [RebaseStep], profile: ProfileConfig? = nil) async throws -> RebaseResult {
-        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("openkraken-rebase-\(UUID().uuidString)")
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("tako-rebase-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
@@ -1038,7 +1038,7 @@ public enum GitService {
         let msgData = try JSONEncoder().encode(messages)
         try msgData.write(to: msgPath)
 
-        let exePath = Bundle.main.executablePath ?? CommandLine.arguments.first ?? "/Applications/OpenKraken.app/Contents/MacOS/OpenKraken"
+        let exePath = Bundle.main.executablePath ?? CommandLine.arguments.first ?? "/Applications/Tako.app/Contents/MacOS/Tako"
         var env = ["GIT_SEQUENCE_EDITOR": "\"\(exePath)\" --git-seq-editor \"\(todoPath.path)\""]
         env["GIT_EDITOR"] = messages.isEmpty ? "true" : "\"\(exePath)\" --git-msg-editor \"\(msgPath.path)\""
 

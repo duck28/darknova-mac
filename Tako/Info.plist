@@ -5,17 +5,17 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>OpenKraken</string>
+	<string>Tako</string>
 	<key>CFBundleExecutable</key>
-	<string>OpenKraken</string>
+	<string>Tako</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.roland-matuz.openkraken</string>
+	<string>com.roland-matuz.tako</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>OpenKraken</string>
+	<string>Tako</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -29,6 +29,6 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 2026 OpenKraken Contributors</string>
+	<string>© 2026 Tako Contributors</string>
 </dict>
 </plist>

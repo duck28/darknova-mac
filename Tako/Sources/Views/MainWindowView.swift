@@ -142,9 +142,9 @@ struct TopTabBarView: View {
                     state.mainView = .newTab
                 } label: {
                     HStack(spacing: 6) {
-                        OpenKrakenLogoView(size: 22)
+                        TakoLogoView(size: 22)
                         if showBrandText {
-                            Text("OpenKraken")
+                            Text("Tako")
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(t.textPrimary)
                         }
@@ -152,7 +152,7 @@ struct TopTabBarView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 6)
-                .help("OpenKraken Home / New Tab (⌘T)")
+                .help("Tako Home / New Tab (⌘T)")
 
                 tabModeButton(title: "Launchpad", icon: "paperplane.fill", view: .launchpad, showLabel: showNavText)
                     .help("Launchpad — Pull Requests, Issues & WIP")

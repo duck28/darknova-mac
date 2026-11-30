@@ -17,9 +17,9 @@ public struct NewTabView: View {
             VStack(alignment: .leading, spacing: 22) {
                 HStack {
                     HStack(spacing: 12) {
-                        OpenKrakenLogoView(size: 48)
+                        TakoLogoView(size: 48)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("OpenKraken").font(.system(size: 20, weight: .bold))
+                            Text("Tako").font(.system(size: 20, weight: .bold))
                             Text("Free & Open-Source Git GUI — every feature included, no paywalls.")
                                 .font(.system(size: 12)).foregroundStyle(t.textSecondary)
                         }
@@ -558,7 +558,7 @@ public struct LaunchpadView: View {
     }
 
     @ViewBuilder
-    private func prBox(prs: [ForgePullRequest], theme t: KrakenTheme) -> some View {
+    private func prBox(prs: [ForgePullRequest], theme t: TakoTheme) -> some View {
         GroupBox("Open Pull Requests (\(prs.count))") {
             if prs.isEmpty {
                 Text("No open pull requests.").font(.system(size: 12)).foregroundStyle(t.textMuted).frame(maxWidth: .infinity, alignment: .leading).padding(6)
@@ -584,7 +584,7 @@ public struct LaunchpadView: View {
     }
 
     @ViewBuilder
-    private func issuesBox(issues: [ForgeIssue], theme t: KrakenTheme) -> some View {
+    private func issuesBox(issues: [ForgeIssue], theme t: TakoTheme) -> some View {
         GroupBox("Open Issues (\(issues.count))") {
             if issues.isEmpty {
                 Text("No open issues.").font(.system(size: 12)).foregroundStyle(t.textMuted).frame(maxWidth: .infinity, alignment: .leading).padding(6)

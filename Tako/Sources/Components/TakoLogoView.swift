@@ -1,6 +1,6 @@
 import SwiftUI
 
-public struct OpenKrakenLogoView: View {
+public struct TakoLogoView: View {
     public var size: CGFloat = 24
     public var bare: Bool = false
 
@@ -51,7 +51,7 @@ public struct OpenKrakenLogoView: View {
             center.addLine(to: CGPoint(x: 32, y: 43.5))
             ctx.stroke(center.applying(scale), with: .color(Color(hex: "#2ee6c5").opacity(0.85)), style: StrokeStyle(lineWidth: 2.4 * s, lineCap: .round))
 
-            // Kraken dome
+            // Octopus mantle
             var dome = Path()
             dome.move(to: CGPoint(x: 17.5, y: 28))
             dome.addCurve(to: CGPoint(x: 32, y: 12), control1: CGPoint(x: 17.5, y: 18.8), control2: CGPoint(x: 23.9, y: 12))

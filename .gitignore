@@ -5,5 +5,5 @@ DerivedData/
 *.xcodeproj/
 *.xcworkspace/
 xcuserdata/
-OpenKrakenKit/.build/
-OpenKrakenKit/.swiftpm/
+TakoKit/.build/
+TakoKit/.swiftpm/

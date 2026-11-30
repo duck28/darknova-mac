@@ -210,7 +210,7 @@ public struct DiffViewerView: View {
     }
 
     @ViewBuilder
-    private func hunkHeaderBar(hunk: DiffHunk, canStage: Bool, isUnstaged: Bool, sel: Set<Int>, theme t: KrakenTheme) -> some View {
+    private func hunkHeaderBar(hunk: DiffHunk, canStage: Bool, isUnstaged: Bool, sel: Set<Int>, theme t: TakoTheme) -> some View {
         HStack {
             Text(hunk.header).font(.system(size: 11, design: .monospaced)).foregroundStyle(t.accentBlue).lineLimit(1)
             Spacer()
@@ -223,7 +223,7 @@ public struct DiffViewerView: View {
     }
 
     @ViewBuilder
-    private func hunkActionButtons(hunkIndex: Int, isUnstaged: Bool, sel: Set<Int>, theme t: KrakenTheme) -> some View {
+    private func hunkActionButtons(hunkIndex: Int, isUnstaged: Bool, sel: Set<Int>, theme t: TakoTheme) -> some View {
         HStack(spacing: 6) {
             if !sel.isEmpty {
                 Button(isUnstaged ? "Stage \(sel.count) Line(s)" : "Unstage \(sel.count) Line(s)") {

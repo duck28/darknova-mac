@@ -101,7 +101,7 @@ public final class AppState {
     public var blameLines: [BlameLine] = []
     public var fileHistoryCommits: [CommitInfo] = []
 
-    public var theme: KrakenTheme { KrakenTheme.forName(config.theme) }
+    public var theme: TakoTheme { TakoTheme.forName(config.theme) }
     public var activeProfile: ProfileConfig? {
         config.profiles.first(where: { $0.id == config.activeProfileId }) ?? config.profiles.first
     }

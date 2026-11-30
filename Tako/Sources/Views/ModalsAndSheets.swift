@@ -16,7 +16,7 @@ public struct SettingsSheet: View {
         let t = state.theme
         VStack(spacing: 0) {
             HStack {
-                Text("OpenKraken Preferences & Integrations").font(.system(size: 14, weight: .semibold))
+                Text("Tako Preferences & Integrations").font(.system(size: 14, weight: .semibold))
                 Spacer()
                 Button("Done") { state.settingsOpen = false }
             }

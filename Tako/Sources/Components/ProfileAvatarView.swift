@@ -7,7 +7,7 @@ public struct SeaCreatureItem: Identifiable {
 }
 
 public let seaCreaturesList: [SeaCreatureItem] = [
-    SeaCreatureItem(id: "kraken", label: "Kraken"),
+    SeaCreatureItem(id: "octopus", label: "Octopus"),
     SeaCreatureItem(id: "manta", label: "Manta Ray"),
     SeaCreatureItem(id: "turtle", label: "Sea Turtle"),
     SeaCreatureItem(id: "orca", label: "Orca"),
@@ -113,7 +113,7 @@ public struct SeaCreatureGlyphView: View {
                 ctx.stroke(spiral.applying(scale), with: .color(.white), style: StrokeStyle(lineWidth: 2.2 * s, lineCap: .round))
                 ctx.fill(Path(ellipseIn: CGRect(x: 10.2, y: 10.8, width: 2.4, height: 2.4)).applying(scale), with: .color(.white))
 
-            default: // "kraken"
+            default: // "octopus"
                 let dome = Path(roundedRect: CGRect(x: 6.5, y: 4.5, width: 11, height: 9.8), cornerRadius: 5.2)
                 ctx.fill(dome.applying(scale), with: .color(.white))
                 ctx.fill(Path(ellipseIn: CGRect(x: 8.7, y: 8.9, width: 2.2, height: 2.2)).applying(scale), with: .color(dark))
@@ -152,7 +152,7 @@ public struct ProfileAvatarView: View {
         } else if kind == .creature {
             ZStack {
                 Circle().fill(Color(hex: colorHex))
-                SeaCreatureGlyphView(creatureId: profile?.avatarCreature ?? "kraken", size: size * 0.82)
+                SeaCreatureGlyphView(creatureId: profile?.avatarCreature ?? "octopus", size: size * 0.82)
             }
             .frame(width: size, height: size)
         } else {
