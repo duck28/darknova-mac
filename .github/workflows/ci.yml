@@ -1,4 +1,4 @@
-# Runs the core unit tests and builds Tako.app on every push and pull request.
+# Runs the core unit tests and builds Darknova.app on every push and pull request.
 name: CI
 
 on:
@@ -19,8 +19,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Core unit tests
-        run: cd TakoKit && swift test
-      - name: Build Tako.app
+        run: cd DarknovaKit && swift test
+      - name: Build Darknova.app
         run: |
           chmod +x scripts/build-app.sh
           scripts/build-app.sh

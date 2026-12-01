@@ -1,4 +1,4 @@
-# Tako for Git™ — macOS (Swift / SwiftUI)
+# Darknova for Git™ — macOS (Swift / SwiftUI)
 
 Native macOS desktop Git client with a multi-colored commit graph, visual merge and rebase tools, and every feature included—free and open source (MIT), no paywalls.
 
@@ -12,7 +12,7 @@ Native macOS desktop Git client with a multi-colored commit graph, visual merge 
 ### Option 1: Build Standalone `.app` via `swiftc` (no XcodeGen required)
 ```bash
 make app
-open build/app/Tako.app
+open build/app/Darknova.app
 ```
 
 ### Option 2: Generate Xcode Project via XcodeGen
@@ -27,8 +27,8 @@ make test
 ```
 
 ## Features
-- **Branching Octopus Icon & Multi-Theme UI**: Dark, Midnight Neon, Light, High Contrast.
-- **Interactive Commit Graph**: Multi-lane Bezier SVG/Canvas graph, `// WIP` top node, stash nodes, GPG badges, inline Local/Remote/Synced/Tag/Stash pills, commit context menus.
+- **Monochrome, square-cornered UI**: four-point star mark, Dark (default), Light and System themes, colour only where it carries data.
+- **Interactive Commit Graph**: Multi-lane Canvas graph with square nodes and straight edges, `// WIP` top node, stash nodes, GPG badges, inline Local/Remote/Synced/Tag/Stash pills, commit context menus.
 - **Staging & Diffs**: Unified & Split diffs, file/hunk/line staging, unstaging & discarding, Blame, and File History.
 - **Visual 3-Way Merge Conflict Editor**: Current vs Incoming conflict block toggles + live editable Output.
 - **Visual Interactive Rebase**: Reorder commits, `Pick`/`Reword`/`Edit`/`Squash`/`Fixup`/`Drop`, inline message editor, native CLI `--git-seq-editor` / `--git-msg-editor` hooks.
@@ -43,4 +43,4 @@ MIT — see [LICENSE](LICENSE).
 
 ---
 
-Git™ is a trademark of Software Freedom Conservancy. Tako is an independent project and is not affiliated with or endorsed by the Git project.
+Git and the Git logo are trademarks of Software Freedom Conservancy, Inc. Darknova is an independent project and is not affiliated with or endorsed by the Git project.

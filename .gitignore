@@ -5,5 +5,5 @@ DerivedData/
 *.xcodeproj/
 *.xcworkspace/
 xcuserdata/
-TakoKit/.build/
-TakoKit/.swiftpm/
+DarknovaKit/.build/
+DarknovaKit/.swiftpm/

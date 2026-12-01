@@ -1,7 +1,7 @@
-# XcodeGen spec for Tako for macOS. Generate the Xcode project with:
+# XcodeGen spec for Darknova for macOS. Generate the Xcode project with:
 #   brew install xcodegen && xcodegen generate
-# Tako.xcodeproj is generated output — edit this file, not the project.
-name: Tako
+# Darknova.xcodeproj is generated output — edit this file, not the project.
+name: Darknova
 
 options:
   bundleIdPrefix: com.roland-matuz
@@ -12,35 +12,35 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "2"
 
 targets:
-  Tako:
+  Darknova:
     type: application
     platform: macOS
     sources:
-      - path: Tako/Sources
-      - path: Tako/Assets.xcassets
-      - path: TakoKit/Sources/TakoCore
-        group: TakoCore
+      - path: Darknova/Sources
+      - path: Darknova/Assets.xcassets
+      - path: DarknovaKit/Sources/DarknovaCore
+        group: DarknovaCore
     info:
-      path: Tako/Info.plist
+      path: Darknova/Info.plist
       properties:
-        CFBundleName: Tako
-        CFBundleDisplayName: Tako
+        CFBundleName: Darknova
+        CFBundleDisplayName: Darknova
         CFBundleIconFile: AppIcon
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.developer-tools
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
-        NSHumanReadableCopyright: "© 2026 Tako Contributors"
+        NSHumanReadableCopyright: "© 2026 Darknova Contributors"
     entitlements:
-      path: Tako/Tako.entitlements
+      path: Darknova/Darknova.entitlements
       properties:
         com.apple.security.app-sandbox: false
     settings:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        PRODUCT_BUNDLE_IDENTIFIER: com.roland-matuz.tako
+        PRODUCT_BUNDLE_IDENTIFIER: com.roland-matuz.darknova
         ENABLE_HARDENED_RUNTIME: YES
