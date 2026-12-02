@@ -46,6 +46,25 @@ jobs:
           hdiutil create -volname "Darknova $VERSION" -srcfolder dmg -ov -format UDZO "dist/Darknova-$VERSION-macOS.dmg"
           (cd dist && shasum -a 256 * > SHA256SUMS.txt)
 
+      - name: Verify packaged app signatures and launch
+        run: |
+          set -euo pipefail
+          ditto -x -k "dist/Darknova-$VERSION-macOS.zip" verify-zip
+          codesign --verify --deep --strict --verbose=2 verify-zip/Darknova.app
+          mkdir verify-dmg
+          hdiutil attach "dist/Darknova-$VERSION-macOS.dmg" -mountpoint "$PWD/verify-dmg" -nobrowse -readonly
+          trap 'hdiutil detach "$PWD/verify-dmg"' EXIT
+          codesign --verify --deep --strict --verbose=2 verify-dmg/Darknova.app
+          verify-zip/Darknova.app/Contents/MacOS/Darknova > launch.log 2>&1 &
+          APP_PID=$!
+          sleep 5
+          if ! kill -0 "$APP_PID" 2>/dev/null; then
+            cat launch.log
+            echo "Darknova exited during startup" >&2
+            exit 1
+          fi
+          kill "$APP_PID"
+
       - name: Publish release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:

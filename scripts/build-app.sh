@@ -42,4 +42,9 @@ swiftc "${SWIFT_FLAGS[@]}" \
 cp "$ROOT_DIR/Darknova/Info.plist" "$CONTENTS/Info.plist"
 cp "$ROOT_DIR/Darknova/Resources/AppIcon.icns" "$RES_DIR/AppIcon.icns"
 
+# swiftc signs the executable for local execution, but that does not seal the
+# surrounding app bundle. Sign only after all bundle resources are in place.
+codesign --force --sign - "$APP_BUNDLE"
+codesign --verify --deep --strict --verbose=2 "$APP_BUNDLE"
+
 echo "Built $APP_BUNDLE"
